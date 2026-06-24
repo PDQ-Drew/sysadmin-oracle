@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sysadmin Oracle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0f;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .oracle {
+      width: 100%;
+      max-width: 500px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .terminal-top {
+      font-size: 12px;
+      color: #5ab8f7;
+      letter-spacing: 3px;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(10,149,230,0.4);
+    }
+    .ball-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 2rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ball {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #071a2e 0%, #030d18 60%, #000 100%);
+      border: 2px solid #0a3a5a;
+      box-shadow: 0 0 40px rgba(10,149,230,0.25), inset 0 0 30px rgba(0,5,15,0.8);
+      transition: transform 0.1s, box-shadow 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ball:active { transform: scale(0.97); }
+    .ball.glowing {
+      box-shadow: 0 0 70px rgba(10,149,230,0.55), inset 0 0 30px rgba(0,5,15,0.8);
+    }
+    .inner-window {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #0a2840 0%, #041420 50%, #020a10 100%);
+      border: 2px solid #0a4a70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer {
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: conic-gradient(transparent 30%, rgba(10,149,230,0.05) 50%, transparent 70%);
+      animation: spin 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .answer-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10.5px;
+      color: #5ab8f7;
+      line-height: 1.4;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s;
+      text-shadow: 0 0 8px rgba(10,149,230,0.9);
+      white-space: pre-line;
+    }
+    .answer-text.visible { opacity: 1; }
+    .answer-text.shaking { animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .prompt {
+      font-size: 13px;
+      color: #6ec6f5;
+      margin-bottom: 0.75rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 6px rgba(10,149,230,0.3);
+    }
+    .diagnosis {
+      min-height: 80px;
+      padding: 1rem;
+      border: 1px solid #0a2a40;
+      border-radius: 4px;
+      background: #020810;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diag-text {
+      font-size: 15px;
+      color: #0A95E6;
+      line-height: 1.5;
+      opacity: 0;
+      transition: opacity 0.5s;
+      text-shadow: 0 0 12px rgba(10,149,230,0.5);
+    }
+    .diag-text.visible { opacity: 1; }
+    .btn {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #2a6a90;
+      background: transparent;
+      border: 1px solid #0a2a40;
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      margin: 0 0.25rem;
+    }
+    .btn:hover {
+      color: #5ab8f7;
+      border-color: #0a4a70;
+      background: #020d18;
+    }
+    .footer {
+      font-size: 11px;
+      color: #3a7a9a;
+      margin-top: 2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 4px rgba(10,149,230,0.2);
+    }
+    .pdq-logo {
+      margin-top: 2rem;
+      opacity: 0.35;
+      transition: opacity 0.3s;
+    }
+    .pdq-logo:hover { opacity: 0.6; }
+    .status {
+      font-size: 10px;
+      color: #1a4a6a;
+      height: 16px;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s;
+    }
+    .status.active { color: #0A95E6; }
+  </style>
+</head>
+<body>
+  <div class="oracle">
+    <div class="terminal-top">SYSADMIN ORACLE v2.3.1</div>
+
+    <div class="ball-wrap" onclick="shake()">
+      <div class="ball" id="ball">
+        <div class="inner-window">
+          <div class="shimmer"></div>
+          <div class="answer-text" id="windowText">TAP TO CONSULT</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt">&gt; DIAGNOSIS</div>
+    <div class="diagnosis">
+      <div class="diag-text" id="diagText">awaiting query...</div>
+    </div>
+
+    <div class="status" id="status"></div>
+    <button class="btn" onclick="randomTicket()">&#8635; NEW TICKET</button>
+    <button class="btn" onclick="shake()">&#9632; CONSULT ORACLE</button>
+   
+
+    <div class="footer">shake phone or tap button &bull; results are legally binding</div>
+
+    <div class="pdq-logo">
+      <svg width="120" height="26" viewBox="0 0 1272 276" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PDQ">
+        <g clip-path="url(#clip0_631_28369)">
+          <path d="M542.504 270.016V5.18262H629.333C639.946 5.18262 649.373 5.51355 657.612 6.17543C664.995 6.71044 672.322 7.84216 679.522 9.55943C685.44 10.9835 691.184 13.0515 696.649 15.7262C701.763 18.2901 706.572 21.4187 710.985 25.0531C721.048 33.234 728.975 43.722 734.088 55.621C739.469 68.1674 742.182 81.6897 742.055 95.3341C742.111 108.544 739.537 121.634 734.481 133.845C729.954 145.216 723.027 155.484 714.169 163.951C705.278 172.347 694.484 178.478 682.706 181.822C670.755 185.262 655.353 186.982 636.5 186.982H607.422V269.96L542.504 270.016ZM607.422 127.482H634.901C663.049 127.482 677.123 117.092 677.123 96.313C677.123 85.1262 673.607 77.067 666.575 72.1355C659.543 67.204 648.059 64.7383 632.124 64.7383H607.422V127.482Z" fill="white"/>
+          <path d="M742.268 270.016V5.18262H831.481C841.581 5.18262 850.544 5.51355 858.372 6.17543C865.603 6.75316 872.787 7.81363 879.875 9.34969C886.161 10.739 892.297 12.734 898.195 15.3066C904.039 17.8922 909.696 20.8778 915.126 24.2421C927.843 32.1513 938.819 42.5504 947.389 54.81C963.586 77.3234 971.684 104.591 971.684 136.613C971.684 156.731 968.696 174.993 962.721 191.401C957.252 206.991 948.662 221.311 937.471 233.491C926.427 245.217 912.959 254.411 897.999 260.437C881.669 266.982 864.201 270.238 846.603 270.016H742.268ZM809.977 210.46H839.056C860.293 210.46 876.425 204.307 887.45 192.002C898.476 179.696 903.984 161.895 903.974 138.599C903.974 114.771 898.396 96.5041 887.24 83.7977C876.083 71.0914 860.153 64.7383 839.449 64.7383H809.991L809.977 210.46Z" fill="white"/>
+          <path d="M1251.81 221.578C1252.61 221.583 1253.41 221.517 1254.19 221.382C1255.25 221.236 1256.31 221.171 1257.38 221.186V274.785L1248.02 275.386C1246.03 275.512 1243.58 275.582 1240.66 275.582C1228.22 275.742 1215.84 273.853 1204.02 269.988C1193.12 266.259 1184.62 261.1 1178.52 254.509C1155.68 268.287 1131.65 275.167 1106.43 275.148C1087.14 275.322 1067.99 271.75 1050.07 264.633C1033.24 257.989 1017.84 248.224 1004.66 235.855C991.526 223.36 981.092 208.32 974.003 191.657C966.913 174.994 963.317 157.062 963.436 138.963C963.262 120.665 966.749 102.517 973.693 85.5778C980.637 68.639 990.898 53.2502 1003.88 40.3111C1016.86 27.372 1032.29 17.1422 1049.29 10.22C1066.28 3.29768 1084.48 -0.178221 1102.84 -0.00454043C1122.02 -0.15087 1141.05 3.49446 1158.81 10.7208C1175.68 17.5335 1191.1 27.501 1204.21 40.0861C1217.16 52.6432 1227.45 67.6585 1234.49 84.2459C1241.86 101.568 1245.59 120.216 1245.44 139.033C1245.55 151.816 1243.73 164.543 1240.05 176.789C1236.03 189.344 1230.2 201.248 1222.73 212.125C1229.63 218.427 1239.33 221.578 1251.81 221.578ZM1131.92 139.788C1135.9 142.697 1139.35 145.279 1142.27 147.535C1145.19 149.791 1148.04 152.173 1150.84 154.681C1153.76 157.329 1156.49 160.179 1159 163.211C1161.66 166.385 1164.84 170.104 1168.56 174.327C1171.38 167.466 1173.78 160.438 1175.74 153.282C1177.14 147.298 1177.81 141.165 1177.73 135.02C1177.82 124.696 1175.91 114.451 1172.12 104.844C1168.6 95.8922 1163.33 87.7301 1156.61 80.8339C1149.88 74.0256 1141.81 68.6832 1132.9 65.1445C1123.33 61.3509 1113.12 59.4511 1102.83 59.5511C1084.24 59.5511 1068.58 65.508 1055.83 77.422C1043.09 89.3359 1034.99 105.617 1031.54 126.266C1037.95 123.342 1044.61 121.002 1051.44 119.275C1057.34 118.025 1063.35 117.424 1069.37 117.485C1089.83 117.531 1110.68 124.966 1131.92 139.788ZM1102.04 215.691C1106.77 215.821 1111.48 215.149 1115.98 213.705C1121.07 211.649 1125.89 208.987 1130.33 205.776C1124.88 198.58 1118.74 191.929 1112 185.92C1105.99 180.886 1099.29 176.741 1092.09 173.614C1082.79 169.11 1072.56 166.799 1062.22 166.86C1058.28 166.812 1054.34 167.145 1050.46 167.853C1046.35 168.734 1042.29 169.86 1038.31 171.223C1043.56 184.315 1052.57 195.571 1064.21 203.581C1075.24 211.451 1088.47 215.686 1102.04 215.691Z" fill="white"/>
+          <path d="M542.462 5.18262H402.596V270.016H542.462V5.18262Z" fill="#0099CC"/>
+          <path d="M402.399 5.18262H340.819V270.016H402.399V5.18262Z" fill="#A2FFD4"/>
+          <path d="M340.735 5.18262H201.065V270.016H340.735V5.18262Z" fill="#99CC33"/>
+          <path d="M200.883 5.18262H139.233V270.016H200.883V5.18262Z" fill="#FFFF33"/>
+          <path d="M139.093 5.18262H0.755615V270.016H139.093V5.18262Z" fill="#FF9933"/>
+        </g>
+        <defs>
+          <clipPath id="clip0_631_28369">
+            <rect width="1270.63" height="275.559" fill="white" transform="translate(0.755615 0.0239258)"/>
+          </clipPath>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+const answers = [
+      { short: "IT'S DNS",        full: "It's DNS. It's always DNS. It will always be DNS. Even when it isn't DNS, DNS is involved somehow." },
+      { short: "PEBKAC",          full: "Problem Exists Between Keyboard And Chair. The ticket has been resolved. The user has not." },
+      { short: "REBOOT IT",       full: "Have you tried turning it off and on again? No, actually turned off. Not just sleep. Off. Goodbye." },
+      { short: "USER IS\nLYING",  full: "The user said it 'just happened.' The logs say it has been happening for 11 days. The user is lying." },
+      { short: "CHECK THE\nPRINTER", full: "Go check the printer. Not because it will help. Because the walk will calm you down and the printer needs to feel seen." },
+      { short: "NOT MY\nPROBLEM", full: "After careful review, this issue falls within the jurisdiction of the networking team, who will blame it on the server team." },
+      { short: "LAYER 8\nFAILURE", full: "A critical failure has been detected at Layer 8 — the human layer. No patch is available at this time." },
+      { short: "WORKS ON\nMY MACHINE", full: "Confirmed working on all machines except the user's. This is statistically impressive and spiritually exhausting." },
+      { short: "READ THE\nDOCS",  full: "The answer is in the documentation. The documentation is on the intranet. The intranet is down. It's DNS." },
+      { short: "IT'S THE\nCABLE", full: "It's the cable. It's always the cable. Ethernet? Cable. Wi-Fi issues? Probably a cable somewhere. Power outage? Check the cables." },
+      { short: "CLEAR\nCACHE",    full: "Clear the cache. Clear the cookies. Clear your mind. None of this will fix it but at least you'll feel something." },
+      { short: "PATCH\nAPPLIED",  full: "A patch was applied to this system at 3:47am on a Saturday. The issue predates the patch. The patch is now the suspect." },
+      { short: "WORKS AS\nINTENDED", full: "After extensive review, this is not a bug. This is a feature that the user has chosen to experience incorrectly." },
+      { short: "BLAME\nVMWARE",   full: "Blame VMware. We always blame VMware. We will continue to blame VMware until we have evidence otherwise, and then we will still blame VMware." },
+      { short: "RE-IMAGE\nIT",    full: "Congratulations. The most efficient path forward is to blow it up and start over. Have a great day." },
+      { short: "WRONG\nPASSWORD", full: "The password is incorrect. It has always been incorrect. The Caps Lock key is on. It has also always been on." },
+      { short: "OUT OF\nDISK",    full: "The disk is full. It is full of temp files, duplicate downloads, and a folder called 'Final_FINAL_v3_USE THIS ONE.' You know what to do." },
+      { short: "JUST\nGOOGLE IT", full: "The first result on Google answers this question exactly. The second result also answers it. The user did not Google it." },
+      { short: "DRIVER\nISSUE",   full: "It's the driver. Update the driver. The driver update will break something else. That thing will also be the driver." },
+      { short: "FIREWALL\nBLOCKED IT", full: "The firewall blocked it. The firewall was doing its job. You will now spend 45 minutes explaining this to someone who does not want to hear it." },
+      { short: "PLUG IT\nIN",     full: "The device is not plugged in. It was never plugged in. This is the whole ticket." },
+      { short: "IP\nCONFLICT",    full: "Two devices have the same IP address. They are fighting. One will win. Neither is the one you need right now." },
+      { short: "WRONG\nMONITOR",  full: "The window is open on the other monitor. The other monitor is off. This has consumed 20 minutes of your life." },
+      { short: "SEND A\nSCREENSHOT", full: "Please send a screenshot. They will send a photo taken with their phone of the monitor at an angle. It will be blurry. There will be a reflection." },
+      { short: "CLOCK\nSKEW",     full: "The system clock is wrong. Authentication is failing because of it. Time is, philosophically speaking, a social construct. Practically speaking, fix the clock." },
+      { short: "IT'S\nSATURDAY",  full: "This ticket was submitted at 11:47pm on a Friday. It is marked Urgent. The user has already left for the weekend." },
+      { short: "CERT\nEXPIRED",   full: "The certificate expired. It expired 90 days ago. There were reminder emails. There were three reminder emails." },
+      { short: "SHADOW\nIT",      full: "Someone installed software that IT did not approve, does not support, and cannot uninstall without also removing something critical. Blessings." },
+      { short: "WORKED\nYESTERDAY", full: "It worked yesterday. Nothing changed. Everything changed. The logs will not explain what changed. It definitely changed." },
+      { short: "USER\nERROR",     full: "The error is the user. The user is the error. This finding is not something you can put in the ticket resolution field, but it is the truth." },
+      { short: "NEEDS\nADMIN",    full: "The user needs admin rights to do their job. Their job does not require admin rights. This conversation will take longer than fixing the root cause." },
+      { short: "DNS CACHE\nSTALE", full: "Have you tried flushing the DNS cache? The answer is no. The answer is always no. Flush the DNS cache." },
+      { short: "WRONG\nVLAN",     full: "The device is on the wrong VLAN. How it got there is unclear. How to move it is a 40-minute call with networking. Good luck." },
+      { short: "WORKS IN\nIE",    full: "It works in Internet Explorer. This is not a compliment. This is a cry for help trapped inside a ticket." },
+      { short: "MFA\nFATIGUE",    full: "The user has approved 14 MFA prompts they did not initiate. They thought it was a glitch. It was not a glitch." },
+      { short: "UPTIME:\n847 DAYS", full: "The server has an uptime of 847 days. No one has rebooted it because no one knows what it does. It probably knows what it does." },
+      { short: "GROUP\nPOLICY",   full: "A Group Policy is preventing this. Which policy? All of them. Simultaneously. On purpose." },
+      { short: "CORRUPT\nPROFILE", full: "The user profile is corrupt. Create a new one. Do not explain why. Some questions are better left unanswered." },
+      { short: "IT'S THE\nANTIVIRUS", full: "The antivirus is eating it. The antivirus eats everything eventually. This is what antivirus does. This is its nature." },
+      { short: "WRONG\nDNS SERVER", full: "The device is pointing at the wrong DNS server. It has been pointing at the wrong DNS server for months. Everything has technically been working despite this. Do not think too hard about it." },
+      { short: "OUT OF\nMEMORY",  full: "There is not enough RAM. There has never been enough RAM. There will never be enough RAM. This is the human condition but for computers." },
+      { short: "WORKS\nIN PROD",  full: "It does not work in staging but works in production. Do not ask why. Do not investigate further. Leave it alone. Leave it alone." },
+      { short: "SOMEONE\nTOUCHED IT", full: "Someone touched it. Someone always touches it. There is no ticket for what they did. There is no record. There is only the aftermath." },
+      { short: "LEGACY\nSYSTEM",  full: "This is a legacy system. It was built in 2008 by a consultant who no longer exists. It cannot be updated. It cannot be replaced. It simply is." },
+      { short: "THE\nCLOUD",      full: "It's in the cloud. Which cloud? The cloud. Is it AWS? It is the cloud. This ticket has been escalated to the cloud." },
+      { short: "DHCP\nLEASE",     full: "The DHCP lease expired and the device got a new IP. Everything that was pointing to the old IP is now sad. This is a DHCP situation." },
+      { short: "SYNC\nCONFLICT",  full: "There is a sync conflict. There are 47 sync conflicts. They have been accumulating since 2021. Open them one at a time and feel something." },
+      { short: "COFFEE\nFIRST",   full: "Before any diagnosis can proceed, coffee must be obtained. This is not a delay. This is triage." },
+      { short: "IT'S\nSCOPE CREEP", full: "This ticket began as a password reset. It is now a full infrastructure review. No one knows how this happened. The calendar invite has already been sent." },
+      { short: "PRINTER\nDRIVER", full: "It's the printer driver. It is always the printer driver. The printer driver has been the answer since 1997 and it will be the answer until the sun expands and swallows the earth." },
+      { short: "CHECK\nEVENT LOG", full: "Have you checked the Event Log? There are 4,000 errors in the Event Log. Most of them are fine. One of them is the problem. Good luck identifying which one." },
+    ];
+
+    const tickets = [
+      "outlook won't send emails but can receive them",
+      "computer running slow since this morning",
+      "can't connect to the VPN from home",
+      "printer says 'ready' but won't print",
+      "excel keeps crashing when opening large files",
+      "monitor randomly goes black then comes back",
+      "forgot password and got locked out",
+      "teams won't load on the laptop",
+      "internet works but can't reach internal sites",
+      "new laptop won't connect to the projector",
+      "mouse cursor keeps jumping around on its own",
+      "can't open attachments in outlook",
+      "my desktop icons all disappeared",
+      "second monitor stopped being detected",
+      "audio stopped working after the windows update",
+      "shared drive shows as disconnected but IT says it's fine",
+      "getting a certificate error on an internal site",
+      "laptop fan is really loud lately",
+      "onedrive keeps asking me to sign in",
+      "can't install software, says i need administrator",
+      "keyboard types the wrong characters",
+      "zoom camera works but microphone doesn't",
+      "phone won't connect to the office wifi",
+      "computer won't wake up from sleep",
+      "getting 'your connection is not private' on everything",
+      "mapped drive disappeared after i logged in this morning",
+      "copy/paste stopped working randomly",
+      "email signature changed itself",
+      "can't print from the conference room laptop",
+      "Teams is showing me as offline even though I'm here",
+      "got a weird pop-up saying my computer was hacked, called the number",
+      "my sent emails are showing up in a coworker's inbox",
+      "computer restarted itself at 2am and now files are missing",
+      "the clock on my computer is wrong by exactly one hour",
+      "new mouse isn't working but the old one was fine",
+      "can't access the SharePoint site I've always used",
+      "my profile picture in Teams is someone else",
+      "laptop overheating when i put it on the couch",
+      "the cursor disappeared and I don't know how to get it back",
+      "i clicked something and now everything is in Spanish",
+    ];
+
+    let shaking = false;
+
+    function randomTicket() {
+      const t = tickets[Math.floor(Math.random() * tickets.length)];
+      const el = document.getElementById('diagText');
+      el.classList.remove('visible');
+      setTimeout(() => {
+        el.textContent = 'TICKET: "' + t + '"';
+        el.style.color = '#2a6a90';
+        el.style.fontSize = '12px';
+        el.classList.add('visible');
+      }, 200);
+      const winText = document.getElementById('windowText');
+      winText.textContent = 'ANALYZING';
+      winText.classList.add('visible');
+      const status = document.getElementById('status');
+      status.textContent = '> loading ticket...';
+      status.classList.add('active');
+      setTimeout(() => {
+        winText.textContent = 'TAP BALL';
+        status.textContent = '';
+        status.classList.remove('active');
+      }, 1200);
+    }
+
+    function shake() {
+      if (shaking) return;
+      shaking = true;
+      const ball = document.getElementById('ball');
+      const winText = document.getElementById('windowText');
+      const diagText = document.getElementById('diagText');
+      const status = document.getElementById('status');
+
+      ball.classList.add('glowing');
+      winText.classList.remove('visible');
+      diagText.classList.remove('visible');
+      status.textContent = '> consulting ancient sysadmin wisdom...';
+      status.classList.add('active');
+
+      setTimeout(() => {
+        winText.textContent = '...';
+        winText.classList.add('visible');
+      }, 300);
+
+      setTimeout(() => {
+        const pick = answers[Math.floor(Math.random() * answers.length)];
+        winText.textContent = pick.short;
+        winText.classList.add('visible', 'shaking');
+        diagText.textContent = pick.full;
+        diagText.style.color = '#0A95E6';
+        diagText.style.fontSize = '14px';
+        setTimeout(() => {
+          diagText.classList.add('visible');
+          ball.classList.remove('glowing');
+          status.textContent = '> diagnosis complete. the oracle has spoken.';
+          setTimeout(() => {
+            status.textContent = '';
+            status.classList.remove('active');
+            winText.classList.remove('shaking');
+            shaking = false;
+          }, 2000);
+        }, 300);
+      }, 900);
+    }
+
+    randomTicket();
+  </script>
+</body>
+</html>
